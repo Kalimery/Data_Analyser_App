@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="page-title">Historique</h1>
+<p class="page-sub">Retrouvez toutes vos analyses.</p>
+<div class="mb-3 d-flex flex-wrap gap-2"><a class="btn btn-sm {% if not kind %}btn-primary{% else %}btn-light border{% endif %}" href="?">Toutes</a>
+{% for k, l in kinds %}<a class="btn btn-sm {% if kind == k %}btn-primary{% else %}btn-light border{% endif %}" href="?kind={{ k }}">{{ l }}</a>{% endfor %}</div>
+<div class="cardx p-3"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Nom</th><th>Type</th><th>Date</th><th>Statut</th><th></th></tr></thead><tbody>
+{% for a in page %}<tr><td>{{ a.name }}</td><td>{{ a.get_kind_display }}</td><td>{{ a.created_at|date:"d/m/Y H:i" }}</td><td><span class="badge text-bg-success">{{ a.status }}</span></td>
+<td class="text-end text-nowrap"><a class="btn btn-sm btn-light border" href="{% url 'analysis_detail' a.pk %}">Consulter</a>
+<form class="d-inline" method="post" action="{% url 'analysis_delete' a.pk %}" onsubmit="return confirm('Supprimer cette analyse ?')">{% csrf_token %}<button class="btn btn-sm text-danger" aria-label="Supprimer"><i class="bi bi-trash"></i></button></form></td></tr>
+{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">Aucune analyse.</td></tr>{% endfor %}</tbody></table></div>
+{% if page.has_other_pages %}<div class="d-flex justify-content-between mt-3">
+  {% if page.has_previous %}<a class="btn btn-sm btn-light border" href="?page={{ page.previous_page_number }}&kind={{ kind }}">← Précédent</a>{% else %}<span></span>{% endif %}
+  <span class="small text-muted">Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-sm btn-light border" href="?page={{ page.next_page_number }}&kind={{ kind }}">Suivant →</a>{% else %}<span></span>{% endif %}</div>{% endif %}
+</div>{% endblock %}

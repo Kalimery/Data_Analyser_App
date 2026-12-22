@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="page-title">Analyse des données avec Pandas</h1>
+<p class="page-sub">Importez, explorez, nettoyez et transformez vos données grâce aux principales fonctionnalités de Pandas.</p>
+{% include "_datasets_panel.html" %}
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+{% if ds and columns %}
+<form method="post" class="cardx p-3 mb-3">{% csrf_token %}<input type="hidden" name="action" value="run"><input type="hidden" name="dataset" value="{{ ds.pk }}">
+  <p class="small text-muted mb-3">{{ ds.name }} — {{ ds.n_rows }} lignes × {{ ds.n_cols }} colonnes, importé le {{ ds.created_at|date:"d/m/Y" }}</p>
+  <div class="row g-3 align-items-end">
+    <div class="col-md-4"><label class="form-label small fw-semibold">Opération</label><select name="op" class="form-select">{% for k, l in ops.items %}<option value="{{ k }}" {% if form.op == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label small fw-semibold">Lignes (n)</label><input name="n" class="form-control" value="{{ form.n }}"></div>
+    <div class="col-md-3"><label class="form-label small fw-semibold">Colonne (tri)</label><select name="col" class="form-select"><option value="">—</option>{% for c in columns %}<option {% if form.col == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label small fw-semibold">Ordre</label><select name="asc" class="form-select"><option value="1" {% if form.asc == '1' %}selected{% endif %}>Croissant</option><option value="0" {% if form.asc == '0' %}selected{% endif %}>Décroissant</option></select></div>
+    <div class="col-md-1"><button class="btn btn-primary w-100">Lancer</button></div></div></form>
+{% endif %}
+{% if text or table %}<div class="cardx p-3 mb-3">{% if text %}<pre class="terminal mb-3">{{ text }}</pre>{% endif %}{% if table %}<div class="table-responsive small">{{ table|safe }}</div>{% endif %}</div>{% endif %}
+{% endblock %}

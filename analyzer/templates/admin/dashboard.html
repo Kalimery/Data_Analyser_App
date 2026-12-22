@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Administration | AI Data Analyzer{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h1 class="page-title mb-1">Tableau de bord Admin</h1><p class="page-sub mb-0">Gestion des comptes et supervision de la plateforme.</p></div>
+  <span class="badge text-bg-primary px-3 py-2">Administrateur</span>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="cardx kpi"><i class="bi bi-people"></i><div><small>Comptes utilisateurs</small><b>{{ user_count }}</b></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="cardx kpi"><i class="bi bi-person-check"></i><div><small>Comptes actifs</small><b>{{ active_user_count }}</b></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="cardx kpi"><i class="bi bi-file-earmark-spreadsheet"></i><div><small>Jeux de données</small><b>{{ dataset_count }}</b></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="cardx kpi"><i class="bi bi-bar-chart"></i><div><small>Analyses enregistrées</small><b>{{ analysis_count }}</b></div></div></div>
+</div>
+<div class="cardx p-3 mb-4">
+ <h5 class="mb-3">Gestion des utilisateurs</h5>
+ <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Utilisateur</th><th>Email</th><th>Inscription</th><th>Rôle</th><th>Statut</th><th></th></tr></thead><tbody>
+ {% for item in users %}<tr><td class="fw-semibold">{{ item.username }}</td><td>{{ item.email|default:"—" }}</td><td>{{ item.date_joined|date:"d/m/Y" }}</td><td>{% if item.is_staff %}Admin{% else %}User{% endif %}</td><td>{% if item.is_active %}<span class="badge text-bg-success">Actif</span>{% else %}<span class="badge text-bg-secondary">Désactivé</span>{% endif %}</td><td class="text-end">{% if not item.is_staff and item.pk != request.user.pk %}<form method="post" action="{% url 'admin_toggle_user' item.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-{% if item.is_active %}danger{% else %}success{% endif %}" type="submit">{% if item.is_active %}Désactiver{% else %}Activer{% endif %}</button></form>{% endif %}</td></tr>
+ {% empty %}<tr><td colspan="6" class="text-center text-muted">Aucun utilisateur.</td></tr>{% endfor %}
+ </tbody></table></div><p class="small text-muted mb-0">Les inscriptions publiques créent uniquement des comptes User. Les privilèges Admin sont réservés aux comptes autorisés.</p>
+</div>
+<div class="row g-3">
+ <div class="col-lg-6"><div class="cardx p-3 h-100"><h5 class="mb-3">Derniers jeux de données</h5><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Fichier</th><th>Propriétaire</th><th>Dimensions</th></tr></thead><tbody>{% for ds in datasets %}<tr><td>{{ ds.name }}</td><td>{{ ds.user.username }}</td><td>{{ ds.n_rows }} × {{ ds.n_cols }}</td></tr>{% empty %}<tr><td colspan="3" class="text-muted">Aucun jeu de données.</td></tr>{% endfor %}</tbody></table></div></div></div>
+ <div class="col-lg-6"><div class="cardx p-3 h-100"><h5 class="mb-3">Activité récente</h5><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Analyse</th><th>Utilisateur</th><th>Date</th></tr></thead><tbody>{% for a in recent_analyses %}<tr><td>{{ a.name }}</td><td>{{ a.user.username }}</td><td>{{ a.created_at|date:"d/m/Y H:i" }}</td></tr>{% empty %}<tr><td colspan="3" class="text-muted">Aucune analyse.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}

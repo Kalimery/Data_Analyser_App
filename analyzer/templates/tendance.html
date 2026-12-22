@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="page-title">Tendance &amp; Extrapolation</h1>
+<p class="page-sub">Étudiez l'évolution de vos données, identifiez les tendances et effectuez des prévisions à partir des valeurs observées.</p>
+{% include "_datasets_panel.html" %}
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+{% if ds and columns %}
+<div class="cardx p-3 mb-3"><h6>{{ ds.name }}</h6>
+  <p class="small mb-2">{{ ds.n_rows }} lignes · {{ ds.n_cols }} colonnes — <span class="text-muted">{{ columns|join:", " }}</span></p>
+  <div class="table-responsive small">{{ preview|safe }}</div></div>
+<form method="post" class="cardx p-3 mb-3">{% csrf_token %}<input type="hidden" name="action" value="run"><input type="hidden" name="dataset" value="{{ ds.pk }}">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-3"><label class="form-label small fw-semibold">Colonne temps / ordre</label><select name="xcol" class="form-select"><option value="">Ordre des lignes</option>{% for c in columns %}<option {% if form.xcol == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label small fw-semibold">Colonne des valeurs</label><select name="ycol" class="form-select" required><option value="">Choisir…</option>{% for c in numeric %}<option {% if form.ycol == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label small fw-semibold">Périodes à prévoir</label><input name="horizon" class="form-control" value="{{ form.horizon }}"></div>
+    <div class="col-md-3"><label class="form-label small fw-semibold">Méthode</label><select name="method" class="form-select">
+      <option value="lineaire" {% if form.method == 'lineaire' %}selected{% endif %}>Régression linéaire</option>
+      <option value="moyenne_mobile" {% if form.method == 'moyenne_mobile' %}selected{% endif %}>Moyenne mobile</option>
+      <option value="polynomiale" {% if form.method == 'polynomiale' %}selected{% endif %}>Régression polynomiale</option></select></div>
+    <div class="col-md-1"><button class="btn btn-primary w-100">Lancer</button></div></div></form>
+{% endif %}
+{% if res %}{% include "_trend_result.html" %}{% endif %}
+{% endblock %}

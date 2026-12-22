@@ -1,0 +1,6 @@
+{% extends "base_auth.html" %}{% block body %}
+<h5 class="mb-3">Connexion</h5>
+<form method="post">{% csrf_token %}{% include "_form_fields.html" %}
+<button class="btn btn-primary w-100">Se connecter</button></form>
+<p class="small mt-3 mb-0 text-center">Pas de compte ? <a href="{% url 'register' %}">Créer un compte</a></p>
+{% endblock %}

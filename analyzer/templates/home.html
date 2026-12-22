@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="page-title">Bienvenue sur AI Data Analyzer, {{ user.first_name|default:user.username }}</h1>
+<p class="page-sub">Analysez vos données, explorez des tendances et découvrez des insights avec Django, Pandas et Seaborn.</p>
+
+<form id="quickForm" class="cardx p-3 mb-3" data-url="{% url 'quick_analyze' %}" novalidate>{% csrf_token %}
+  <div class="row g-3 align-items-end">
+    <div class="col-lg-4"><label class="form-label fw-semibold small" for="nInput">Entrez un nombre :</label>
+      <input id="nInput" name="n" type="text" inputmode="numeric" class="form-control" placeholder="Ex : 5"></div>
+    <div class="col-lg-5"><label class="form-label fw-semibold small">Fichier Excel / CSV :</label>
+      <div class="file-box"><label class="btn btn-light btn-sm border mb-0" for="fileInput">Choisir un fichier</label>
+        <input id="fileInput" name="file" type="file" accept=".csv,.xlsx,.xls" hidden>
+        <span id="fileName" class="small text-truncate">Aucun fichier choisi</span>
+        <button type="button" id="fileClear" class="btn btn-sm text-danger d-none" aria-label="Supprimer le fichier"><i class="bi bi-x-circle"></i></button></div></div>
+    <div class="col-lg-3"><button class="btn btn-primary w-100 py-2" id="quickBtn"><i class="bi bi-search me-2"></i>Lancer l'analyse</button></div>
+  </div>
+  <div id="quickErr" class="alert alert-danger py-2 mt-3 mb-0 d-none"></div>
+</form>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-4"><div class="cardx p-3 h-100"><div class="d-flex align-items-center gap-3 mb-3"><span class="ico" style="background:#6d5bd0"><i class="bi bi-diagram-3"></i></span><h6 class="m-0" style="color:#3b2f8f">Analyse combinatoire</h6></div>
+    <p class="small">Calculez les permutations, arrangements et combinaisons grâce aux outils de mathématiques discrètes.</p>
+    <a href="{% url 'combinatoire' %}" class="btn btn-sm text-white" style="background:#6d5bd0">Accéder à l'analyse <i class="bi bi-arrow-right"></i></a></div></div>
+  <div class="col-lg-4"><div class="cardx p-3 h-100"><div class="d-flex align-items-center gap-3 mb-3"><span class="ico" style="background:#1fae8a"><i class="bi bi-graph-up"></i></span><h6 class="m-0" style="color:#0f6b56">Tendance &amp; Extrapolation</h6></div>
+    <p class="small">Analysez les tendances de vos données, identifiez leur évolution et estimez les valeurs futures.</p>
+    <a href="{% url 'tendance' %}" class="btn btn-sm text-white" style="background:#1fae8a">Accéder à l'analyse <i class="bi bi-arrow-right"></i></a></div></div>
+  <div class="col-lg-4"><div class="cardx p-3 h-100"><div class="d-flex align-items-center gap-3 mb-3"><span class="ico" style="background:#2563eb"><i class="bi bi-database"></i></span><h6 class="m-0" style="color:#1d4ed8">Pandas &amp; Seaborn</h6></div>
+    <p class="small">Manipulez vos jeux de données avec Pandas et créez des visualisations statistiques avec Seaborn.</p>
+    <a href="{% url 'pandas' %}" class="btn btn-sm btn-primary">Accéder aux outils <i class="bi bi-arrow-right"></i></a></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-sm-6 col-xl-3"><div class="cardx kpi"><i class="bi bi-bar-chart"></i><div><small>Analyses effectuées</small><b id="kpiTotal">{{ kpis.total }}</b></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="cardx kpi"><i class="bi bi-file-earmark-spreadsheet"></i><div><small>Jeux de données importés</small><b id="kpiData">{{ kpis.datasets }}</b></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="cardx kpi"><i class="bi bi-calendar-check"></i><div><small>Analyses aujourd'hui</small><b id="kpiToday">{{ kpis.today }}</b></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="cardx kpi"><i class="bi bi-clock-history"></i><div class="text-truncate"><small>Dernière analyse</small><b id="kpiLast" class="fs-6 text-truncate d-block">{{ kpis.last }}</b></div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="cardx p-3 h-100">
+    <h6 class="mb-3"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Aperçu des résultats</h6>
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabOut">Sortie</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabChart">Graphique</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabData">Données</button></li></ul>
+    <div class="tab-content pt-3">
+      <div class="tab-pane fade show active" id="tabOut"><pre class="terminal" id="outPre" data-raw="{{ latest.result.output|default:'# Aucune analyse pour le moment.&#10;# Saisissez un nombre ou importez un fichier, puis lancez l analyse.' }}"></pre></div>
+      <div class="tab-pane fade" id="tabChart"><div id="chartPane" class="text-center">{% if latest.result.chart %}<img class="img-fluid" src="data:image/png;base64,{{ latest.result.chart }}" alt="Graphique">{% else %}<p class="text-muted small">Aucun graphique : importez un fichier avec une colonne numérique.</p>{% endif %}</div></div>
+      <div class="tab-pane fade" id="tabData"><div id="dataPane" class="table-responsive small">{% if latest.result.table %}{{ latest.result.table|safe }}{% else %}<p class="text-muted small">Aucun aperçu de données.</p>{% endif %}</div></div>
+    </div></div></div>
+  <div class="col-lg-6"><div class="cardx p-3 h-100">
+    <h6 class="mb-3"><i class="bi bi-image me-2 text-primary"></i>Exemple de visualisation</h6>
+    <p id="homeChartEmpty" class="text-muted small {% if latest_trend %}d-none{% endif %}">Importez un fichier numérique pour voir l'évolution réelle de vos données et leur tendance.</p>
+    <div style="height:300px" class="{% if not latest_trend %}d-none{% endif %}" id="homeChartBox"><canvas id="homeChart" {% if latest_trend %}data-trend="homeTrendData"{% endif %}></canvas></div>
+    {% if latest_trend %}{{ latest_trend|json_script:"homeTrendData" }}{% endif %}
+  </div></div>
+</div>
+
+<div class="cardx p-3 mb-3">
+  <div class="d-flex justify-content-between align-items-center mb-2"><h6 class="m-0">Dernières analyses</h6><a href="{% url 'history' %}" class="btn btn-sm btn-outline-primary">Voir tout l'historique</a></div>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Nom</th><th>Type</th><th>Date</th><th>Statut</th><th></th></tr></thead>
+  <tbody id="recentBody">{% for a in recent %}<tr><td>{{ a.name }}</td><td>{{ a.get_kind_display }}</td><td>{{ a.created_at|date:"d/m/Y H:i" }}</td><td><span class="badge text-bg-success">{{ a.status }}</span></td><td class="text-end"><a class="btn btn-sm btn-light border" href="{% url 'analysis_detail' a.pk %}">Consulter</a></td></tr>
+  {% empty %}<tr id="recentEmpty"><td colspan="5" class="text-muted text-center py-3">Aucune analyse pour le moment.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

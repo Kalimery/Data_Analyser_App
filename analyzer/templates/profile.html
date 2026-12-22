@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="page-title">Mon profil</h1><p class="page-sub">Gérez vos informations et votre mot de passe.</p>
+<div class="row g-3"><div class="col-lg-6"><form method="post" class="cardx p-3">{% csrf_token %}<h6 class="mb-3">Informations personnelles</h6>
+{% include "_form_fields.html" with form=pform %}<button name="save_profile" class="btn btn-primary">Enregistrer</button></form></div>
+<div class="col-lg-6"><form method="post" class="cardx p-3">{% csrf_token %}<h6 class="mb-3">Changer le mot de passe</h6>
+{% include "_form_fields.html" with form=wform %}<button name="save_pwd" class="btn btn-primary">Modifier le mot de passe</button></form>
+<div class="cardx p-3 mt-3 small">Compte créé le {{ user.date_joined|date:"d/m/Y" }} — {{ kpis.total }} analyse{{ kpis.total|pluralize }}, {{ kpis.datasets }} jeu{{ kpis.datasets|pluralize:"x" }} de données.</div></div></div>
+{% endblock %}

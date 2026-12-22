@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="page-title">{{ a.name }}</h1>
+<p class="page-sub">{{ a.get_kind_display }} — {{ a.created_at|date:"d/m/Y H:i" }} — {{ a.status }}</p>
+<div class="d-flex gap-2 mb-3"><a href="{% url 'history' %}" class="btn btn-sm btn-light border">← Historique</a>
+{% if a.kind == 'combinatoire' %}<a href="{% url 'combinatoire_pdf' a.pk %}" class="btn btn-sm btn-outline-primary">PDF</a>{% endif %}
+<form method="post" action="{% url 'analysis_delete' a.pk %}" onsubmit="return confirm('Supprimer cette analyse ?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Supprimer</button></form></div>
+{% if a.params %}<div class="cardx p-3 mb-3"><h6>Paramètres</h6><ul class="small mb-0">{% for k, v in a.params.items %}<li><b>{{ k }}</b> : {{ v }}</li>{% endfor %}</ul></div>{% endif %}
+{% if a.result.output %}<pre class="terminal mb-3">{{ a.result.output }}</pre>{% endif %}
+{% if res %}{% include "_trend_result.html" %}{% elif a.result.chart %}<div class="cardx p-3 mb-3 text-center"><img class="img-fluid" src="data:image/png;base64,{{ a.result.chart }}" alt="Graphique"></div>{% endif %}
+{% if a.result.table %}<div class="cardx p-3 mb-3 table-responsive small">{{ a.result.table|safe }}</div>{% endif %}
+{% endblock %}

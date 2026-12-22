@@ -1,0 +1,18 @@
+<div class="cardx p-3 mb-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h6 class="m-0">Résultats — {{ res.method }}</h6>
+    <span class="badge fs-6 {% if res.trend_label == 'Augmentation' %}text-bg-success{% elif res.trend_label == 'Diminution' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">Tendance : {{ res.trend_label }}</span></div>
+  <p class="small">{{ res.explanation }}</p>
+  <div class="row g-2 mb-3">{% for k, v in res.stats.items %}<div class="col-6 col-md-3"><div class="mini"><small>{{ k }}</small><b>{{ v|default_if_none:"—" }}</b></div></div>{% endfor %}</div>
+  <div class="row g-2 mb-3">{% for k, v in res.metrics.items %}<div class="col-6 col-md-3"><div class="mini"><small>{{ k }}</small><b>{{ v|default_if_none:"—" }}</b></div></div>{% endfor %}</div>
+  <div style="height:340px"><canvas id="trendCanvas" data-trend="trendData"></canvas></div>
+  {{ res|json_script:"trendData" }}
+  <div class="alert alert-warning py-2 small mt-3 mb-3"><i class="bi bi-exclamation-triangle me-1"></i>Les valeurs prédites sont des estimations fondées sur les données passées : elles ne sont pas des certitudes.</div>
+  <div class="table-responsive"><table class="table table-sm table-striped w-auto"><thead><tr><th>Période future</th><th>Valeur prédite</th></tr></thead><tbody>
+  {% for r in res.rows %}<tr><td>{{ r.label }}</td><td>{{ r.value }}</td></tr>{% endfor %}</tbody></table></div>
+  {% if analysis %}<div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'tendance_export' analysis.pk 'csv' %}"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'tendance_export' analysis.pk 'xlsx' %}"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'tendance_export' analysis.pk 'png' %}"><i class="bi bi-image me-1"></i>Graphique PNG</a>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'tendance_export' analysis.pk 'pdf' %}"><i class="bi bi-file-earmark-pdf me-1"></i>Rapport PDF</a></div>{% endif %}
+</div>

@@ -1,0 +1,8 @@
+Django>=5.0
+pandas
+numpy
+matplotlib
+seaborn
+openpyxl
+xlrd
+scipy>=1.10

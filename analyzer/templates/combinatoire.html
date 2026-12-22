@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block content %}
+<h1 class="page-title">Analyse combinatoire</h1>
+<p class="page-sub">Effectuez des calculs combinatoires et découvrez les différentes possibilités de sélection et d'organisation d'éléments.</p>
+<div class="row g-3">
+<div class="col-xl-8">
+  <form method="post" id="combForm" class="cardx p-3 mb-3">{% csrf_token %}
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4"><label class="form-label fw-semibold small">Type de calcul</label>
+        <select name="kind" id="kindSel" class="form-select">{% for k, l in kinds.items %}<option value="{{ k }}" {% if form.kind == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="col-md-3"><label class="form-label fw-semibold small">n (total d'éléments)</label><input name="n" class="form-control" inputmode="numeric" value="{{ form.n }}" required></div>
+      <div class="col-md-3" id="rWrap"><label class="form-label fw-semibold small">r (éléments choisis)</label><input name="r" class="form-control" inputmode="numeric" value="{{ form.r }}"></div>
+      <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary flex-grow-1">Calculer</button><a href="{% url 'combinatoire' %}" class="btn btn-light border" title="Réinitialiser"><i class="bi bi-arrow-counterclockwise"></i></a></div>
+    </div>
+    {% if error %}<div class="alert alert-danger py-2 mt-3 mb-0">{{ error }}</div>{% endif %}
+  </form>
+  {% if res %}<div class="cardx p-3 mb-3">
+    <div class="row g-3"><div class="col-md-7">
+      <h6>{{ res.label }}</h6><p class="small mb-2">n = <b>{{ res.n }}</b>{% if res.r is not None %} &nbsp; r = <b>{{ res.r }}</b>{% endif %}</p>
+      <p class="small mb-2">Formule : <code>{{ res.formula }}</code></p>
+      <pre class="terminal">{% for s in res.steps %}{{ s }}
+{% endfor %}</pre></div>
+      <div class="col-md-5"><div class="cardx kpi h-100" style="background:#eef3ff"><i class="bi bi-calculator"></i><div class="text-break"><small>Résultat final</small><b class="fs-4">{{ res.result_display }}</b></div></div></div></div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button type="button" class="btn btn-sm btn-outline-primary" data-copy="{{ res.result }}"><i class="bi bi-clipboard me-1"></i>Copier le résultat</button>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'combinatoire_pdf' analysis.pk %}"><i class="bi bi-file-earmark-pdf me-1"></i>Télécharger en PDF</a></div>
+  </div>{% endif %}
+  <div class="cardx p-3"><h6>Comprendre les formules</h6>
+    <div class="accordion accordion-flush" id="acc">{% for k, v in explain.items %}
+      <div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed py-2" data-bs-toggle="collapse" data-bs-target="#e{{ k }}">{{ k|capfirst }} — <code class="ms-2">{{ v.0 }}</code></button></h2>
+      <div id="e{{ k }}" class="accordion-collapse collapse" data-bs-parent="#acc"><div class="accordion-body small">{{ v.1 }}</div></div></div>{% endfor %}</div></div>
+</div>
+<div class="col-xl-4"><div class="cardx p-3"><h6>Derniers calculs</h6><ul class="list-group list-group-flush small">
+  {% for a in recent %}<li class="list-group-item px-0 d-flex justify-content-between"><a href="{% url 'analysis_detail' a.pk %}" class="text-decoration-none text-break">{{ a.name }}</a><span class="text-muted ms-2 text-nowrap">{{ a.created_at|date:"H:i" }}</span></li>
+  {% empty %}<li class="list-group-item px-0 text-muted">Aucun calcul pour le moment.</li>{% endfor %}</ul></div></div>
+</div>{% endblock %}
